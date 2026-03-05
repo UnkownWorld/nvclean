@@ -1,0 +1,54 @@
+# Data-Juicer 小说清洗配置
+# 特点：不去重、不过滤敏感词
+# 适用于：小说、人物小传等文学内容
+
+# 数据集路径
+dataset_path: '/home/z/my-project/download/novels'
+
+# 输出路径
+export_path: '/home/z/my-project/download/cleaned_novels'
+
+# 数据格式
+data_format: 'text'
+
+# 处理流水线
+process:
+  # ==================== 基础清洗 ====================
+  
+  # 1. 修复Unicode编码问题
+  - fix_unicode_mapper:
+  
+  # 2. 去除HTML标签（如果有）
+  - clean_html_mapper:
+  
+  # 3. 标点符号规范化（可选，保持原文风格可注释掉）
+  # - punctuation_normalization_mapper:
+  
+  # 4. 去除多余空白字符
+  - remove_bullets_mapper:
+  
+  # 5. 去除版权声明等噪音（自定义正则）
+  - clean_copyright_mapper:
+
+  # ==================== 质量过滤 ====================
+  
+  # 只过滤明显无效的内容
+  # 过滤太短的文本（少于10个字符）
+  - text_length_filter:
+      min_len: 10
+
+  # ==================== 不包含的功能 ====================
+  
+  # ❌ 不去重 - 每个章节/人物都是独立内容
+  # 不添加任何 deduplicator 算子
+  
+  # ❌ 不过滤敏感词 - 保持文学内容完整性
+  # 不添加任何敏感词过滤算子
+  
+  # ❌ 不进行语言过滤 - 小说本身就是中文
+  # 不添加 language_id_score_filter
+
+# 导出设置
+export:
+  format: 'jsonl'
+  output_path: '/home/z/my-project/download/cleaned_novels/cleaned_novel.jsonl'
